@@ -1,0 +1,515 @@
+```html
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utiliser un code - Google Play</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Google Sans / Roboto / Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Styles personnalisés pour reproduire fidèlement l'interface Android One UI / Google Play */
+        body {
+            font-family: 'Roboto', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #09090a;
+            color: #e3e3e3;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Cadre de téléphone mobile responsive */
+        .phone-frame {
+            background-color: #131314;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        /* Curseur bleu clignotant personnalisé quand le champ est vide et non focalisé */
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .fake-cursor {
+            animation: blink 1.1s infinite;
+        }
+
+        /* Style du champ de saisie */
+        .code-input {
+            caret-color: #A8C7FA;
+        }
+        .code-input::placeholder {
+            color: #9aa0a6;
+            opacity: 1;
+        }
+
+        /* Animation d'apparition de la modale Material You */
+        @keyframes modalPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.92) translateY(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .modal-animate {
+            animation: modalPop 0.2s cubic-bezier(0.2, 0, 0, 1) forwards;
+        }
+
+        /* Animation du toast */
+        @keyframes toastSlide {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+        .toast-animate {
+            animation: toastSlide 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center sm:p-4">
+
+    <!-- Conteneur principal reproduisant l'écran du smartphone -->
+    <div id="app-container" class="phone-frame relative w-full sm:w-[390px] h-screen sm:h-[844px] sm:rounded-[36px] flex flex-col justify-between overflow-hidden">
+        
+        <!-- Section supérieure : Barre d'état + En-tête + Formulaire -->
+        <div class="flex flex-col flex-1">
+            
+            <!-- 1. Barre d'état Android (Samsung One UI style) -->
+            <header class="w-full px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[12px] font-medium tracking-tight text-[#e3e3e3]">
+                <!-- Gauche : Opérateur, Heure et Icône de capture/notification -->
+                <div class="flex items-center space-x-1.5">
+                    <span class="font-normal text-[#dadce0]">Orange F</span>
+                    <span class="font-semibold text-white">14:39</span>
+                    <!-- Petite icône de cadrage / capture d'écran -->
+                    <svg class="w-3.5 h-3.5 text-[#dadce0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+                        <path d="M4 16v2a2 2 0 0 0 2 2h2" />
+                        <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+                        <path d="M16 20h2a2 2 0 0 0 2-2v-2" />
+                        <rect x="8" y="8" width="8" height="8" rx="1" />
+                    </svg>
+                </div>
+
+                <!-- Droite : Icônes système (Mode jeu, Vibreur/Silencieux, Wi-Fi, 4G, Réseau, Batterie 59% en charge) -->
+                <div class="flex items-center space-x-1.5">
+                    <!-- Icône manette (Game Launcher) -->
+                    <svg class="w-3.5 h-3.5 text-[#dadce0]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.5 7H6.5C3.46 7 1 9.46 1 12.5S3.46 18 6.5 18c1.73 0 3.27-.8 4.28-2.05h2.44c1.01 1.25 2.55 2.05 4.28 2.05 3.04 0 5.5-2.46 5.5-5.5S20.54 7 17.5 7zM8 13.5H6.5V15h-1v-1.5H4v-1h1.5V11h1v1.5H8v1zm7.5.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm2-2c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
+                    </svg>
+                    <!-- Icône son coupé -->
+                    <svg class="w-3.5 h-3.5 text-[#dadce0]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+                    </svg>
+                    <!-- Indicateur 4G avec flèches -->
+                    <div class="flex flex-col items-center leading-none text-[8px] font-bold text-[#dadce0]">
+                        <span>4G</span>
+                        <span class="text-[7px] -mt-0.5">⇅</span>
+                    </div>
+                    <!-- Barres de signal réseau -->
+                    <svg class="w-3.5 h-3.5 text-[#dadce0]" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="2" y="16" width="2.5" height="4" rx="0.5"/>
+                        <rect x="6.5" y="13" width="2.5" height="7" rx="0.5"/>
+                        <rect x="11" y="10" width="2.5" height="10" rx="0.5"/>
+                        <rect x="15.5" y="7" width="2.5" height="13" rx="0.5" fill-opacity="0.35"/>
+                        <rect x="20" y="4" width="2.5" height="16" rx="0.5" fill-opacity="0.35"/>
+                    </svg>
+                    <!-- Pilule batterie en charge à 59% -->
+                    <div class="flex items-center bg-[#dadce0] text-[#131314] rounded-full px-1.5 py-[1px] text-[10px] font-bold leading-tight">
+                        <svg class="w-2.5 h-2.5 mr-0.5 text-[#131314]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z"/>
+                        </svg>
+                        <span>59</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 2. En-tête Google Play ('← Utiliser un code') -->
+            <div class="w-full px-4 py-3.5 flex items-center space-x-5">
+                <button id="back-btn" type="button" aria-label="Retour" class="p-2 -ml-2 rounded-full hover:bg-white/10 active:bg-white/15 transition-colors text-[#e3e3e3]">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </button>
+                <h1 class="text-[20px] font-normal tracking-normal text-[#e3e3e3]">Utiliser un code</h1>
+            </div>
+
+            <!-- Contenu principal du formulaire -->
+            <main class="px-6 pt-3 flex flex-col">
+                
+                <!-- 3. Ligne du compte Google -->
+                <div class="flex items-center space-x-2.5 mb-4">
+                    <!-- Logo Google 'G' multicolore officiel -->
+                    <svg class="w-[18px] h-[18px] flex-shrink-0" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.37 24 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.37 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                    </svg>
+                    <span class="text-[15px] text-[#e3e3e3] font-normal tracking-tight">le.sdf.du.42@gmail.com</span>
+                </div>
+
+                <!-- 4. Champ de saisie du code avec barre inférieure bleu clair (#A8C7FA) -->
+                <div class="relative w-full mt-1 mb-5">
+                    <div class="relative flex items-center border-b-2 border-[#A8C7FA] pb-2 pt-1">
+                        <!-- Faux curseur bleu clignotant visible quand l'input est vide et non focus -->
+                        <span id="fake-cursor" class="fake-cursor absolute left-0 w-[2px] h-[22px] bg-[#A8C7FA] pointer-events-none"></span>
+                        
+                        <input 
+                            id="code-input"
+                            type="text"
+                            autocomplete="off"
+                            autocorrect="off"
+                            autocapitalize="characters"
+                            spellcheck="false"
+                            placeholder="Saisissez le code"
+                            aria-label="Saisissez le code"
+                            class="code-input w-full bg-transparent text-[#e3e3e3] text-[18px] font-normal focus:outline-none pr-8"
+                        />
+
+                        <!-- Bouton croix pour effacer rapidement si du texte est présent -->
+                        <button id="clear-input-btn" type="button" aria-label="Effacer le code" class="hidden absolute right-0 p-1 text-[#9aa0a6] hover:text-white rounded-full">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5. Bouton secondaire : 'Scannez la carte cadeau' -->
+                <div class="mb-5">
+                    <button id="scan-btn" type="button" class="inline-flex items-center space-x-2.5 px-4 py-2 rounded-lg border border-[#444746] hover:bg-white/5 active:bg-white/10 transition-colors text-[#e3e3e3]">
+                        <!-- Icône appareil photo pleine -->
+                        <svg class="w-[18px] h-[18px] text-[#c4c7c5]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3-1.35-3-3-3z"/>
+                        </svg>
+                        <span class="text-[14px] font-medium tracking-wide text-[#e3e3e3]">Scannez la carte cadeau</span>
+                    </button>
+                </div>
+
+                <!-- 6. Texte légal en gris clair -->
+                <p class="text-[12.5px] leading-[18px] text-[#c4c7c5]">
+                    En appuyant sur "Utiliser un code", vous acceptez les 
+                    <a href="#conditions" id="terms-link" class="underline text-[#c4c7c5] hover:text-white transition-colors">Conditions d'utilisation</a> 
+                    des cartes cadeaux et des codes promotionnels.
+                </p>
+
+            </main>
+        </div>
+
+        <!-- Section inférieure : Bouton principal + Barre de navigation Android -->
+        <div class="w-full flex flex-col">
+            
+            <!-- 7. Bouton principal pilule arrondie 'Utiliser un code' -->
+            <div class="px-6 pb-4 pt-2">
+                <button 
+                    id="redeem-btn" 
+                    type="button" 
+                    disabled
+                    class="w-full py-2.5 px-6 rounded-full text-[14.5px] font-medium transition-all duration-150 bg-[#28292a] text-[#6d7075] cursor-not-allowed"
+                >
+                    Utiliser un code
+                </button>
+            </div>
+
+            <!-- 8. Barre de navigation Android en bas (3 boutons Samsung) -->
+            <nav aria-label="Navigation système Android" class="w-full h-12 px-12 flex items-center justify-between text-[#c4c7c5]">
+                <!-- Icône Applications récentes (3 barres verticales) -->
+                <button type="button" class="nav-sim-btn p-3 rounded-full hover:bg-white/5 active:bg-white/10 transition-colors" aria-label="Applications récentes">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="6" y1="5" x2="6" y2="19"></line>
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="18" y1="5" x2="18" y2="19"></line>
+                    </svg>
+                </button>
+
+                <!-- Icône Accueil (Cercle/Carré arrondi central) -->
+                <button type="button" class="nav-sim-btn p-3 rounded-full hover:bg-white/5 active:bg-white/10 transition-colors" aria-label="Accueil">
+                    <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="4" y="4" width="16" height="16" rx="5"></rect>
+                    </svg>
+                </button>
+
+                <!-- Icône Retour (Chevron gauche) -->
+                <button type="button" class="nav-sim-btn p-3 rounded-full hover:bg-white/5 active:bg-white/10 transition-colors" aria-label="Retour">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Toast / Notification légère en bas (pour le scan caméra ou infos) -->
+        <div id="toast-notification" class="hidden absolute bottom-28 left-1/2 -translate-x-1/2 w-[88%] max-w-[330px] bg-[#303033] text-[#e3e3e3] text-[13px] px-4 py-3 rounded-xl shadow-xl border border-white/10 flex items-center space-x-2.5 z-30">
+            <svg class="w-5 h-5 text-[#A8C7FA] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span id="toast-message">Caméra indisponible en mode aperçu.</span>
+        </div>
+
+        <!-- 9. Boîte de dialogue modale style Google Play Material You -->
+        <div id="success-modal" class="hidden absolute inset-0 bg-black/70 backdrop-blur-[1px] flex items-center justify-center p-6 z-40">
+            <div class="modal-animate w-full max-w-[325px] bg-[#28292c] rounded-[28px] p-6 shadow-2xl border border-white/5 flex flex-col">
+                
+                <!-- En-tête de la modale avec badge Google Play -->
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-[#1e1f22] flex items-center justify-center flex-shrink-0">
+                        <!-- Triangle Google Play multicolore -->
+                        <svg class="w-5 h-5" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.98 1.98 0 0 1-.61-1.42V3.234c0-.554.228-1.055.61-1.42z"/>
+                            <path fill="#34A853" d="M17.213 8.58L13.793 12l3.42 3.42 3.86-2.203c.77-.44.77-1.994 0-2.434l-3.86-2.203z"/>
+                            <path fill="#FBBC05" d="M3.61 22.186L13.793 12l3.42 3.42-11.96 6.826c-.62.354-1.26.286-1.643-.06z"/>
+                            <path fill="#EA4335" d="M17.213 8.58L5.253 1.754c-.383-.346-1.023-.414-1.643-.06L13.793 12l3.42-3.42z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-[18px] font-medium text-[#e3e3e3] leading-snug">Code utilisé !</h2>
+                        <p class="text-[12px] text-[#9aa0a6]">Solde Google Play mis à jour</p>
+                    </div>
+                </div>
+
+                <!-- Montant ajouté mis en avant -->
+                <div class="bg-[#1e1f22] rounded-2xl p-4 mb-4 border border-white/5">
+                    <div class="flex items-baseline justify-between mb-1">
+                        <span class="text-[13px] text-[#c4c7c5]">Montant ajouté :</span>
+                        <span id="added-amount-text" class="text-[22px] font-semibold text-[#81c995]">+ 25,00 €</span>
+                    </div>
+                    <div class="h-[1px] bg-white/10 my-2.5"></div>
+                    <div class="flex items-center justify-between text-[13px]">
+                        <span class="text-[#9aa0a6]">Nouveau solde :</span>
+                        <span id="total-balance-text" class="text-[15px] font-medium text-[#e3e3e3]">25,00 €</span>
+                    </div>
+                </div>
+
+                <!-- Confirmation du compte crédité -->
+                <p class="text-[13px] leading-[19px] text-[#c4c7c5] mb-6">
+                    Le montant a été ajouté au solde Google Play du compte <span class="text-[#e3e3e3] font-medium">le.sdf.du.42@gmail.com</span>.
+                </p>
+
+                <!-- Bouton d'action Material You -->
+                <div class="flex justify-end">
+                    <button 
+                        id="modal-ok-btn" 
+                        type="button" 
+                        class="px-6 py-2.5 rounded-full bg-[#A8C7FA] hover:bg-[#b8d2fb] active:bg-[#93b8f8] text-[#062e6f] text-[14px] font-medium transition-colors"
+                    >
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Logique interactive de l'écran Google Play "Utiliser un code"
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Références DOM
+            const codeInput = document.getElementById('code-input');
+            const fakeCursor = document.getElementById('fake-cursor');
+            const clearInputBtn = document.getElementById('clear-input-btn');
+            const redeemBtn = document.getElementById('redeem-btn');
+            const scanBtn = document.getElementById('scan-btn');
+            const termsLink = document.getElementById('terms-link');
+            const backBtn = document.getElementById('back-btn');
+            const navSimBtns = document.querySelectorAll('.nav-sim-btn');
+
+            // Références Modale & Toast
+            const successModal = document.getElementById('success-modal');
+            const addedAmountText = document.getElementById('added-amount-text');
+            const totalBalanceText = document.getElementById('total-balance-text');
+            const modalOkBtn = document.getElementById('modal-ok-btn');
+            const toastNotification = document.getElementById('toast-notification');
+            const toastMessage = document.getElementById('toast-message');
+
+            // État du solde cumulé (initialisé à 0 €)
+            let currentBalance = 0;
+            // Montants aléatoires possibles selon la consigne
+            const possibleAmounts = [10, 25, 50, 100];
+            let toastTimeout = null;
+
+            /**
+             * Formate un nombre en devise Euro française (ex: 25 -> "25,00 €")
+             */
+            function formatEuro(amount) {
+                return amount.toLocaleString('fr-FR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }) + ' €';
+            }
+
+            /**
+             * Met à jour l'état visuel du champ et du bouton "Utiliser un code"
+             */
+            function updateFormState() {
+                const rawValue = codeInput.value;
+                const trimmedValue = rawValue.trim();
+                const isFocused = document.activeElement === codeInput;
+
+                // Gestion du faux curseur clignotant (visible uniquement si vide et sans focus)
+                if (rawValue.length === 0 && !isFocused) {
+                    fakeCursor.classList.remove('hidden');
+                } else {
+                    fakeCursor.classList.add('hidden');
+                }
+
+                // Affichage du bouton d'effacement rapide
+                if (rawValue.length > 0) {
+                    clearInputBtn.classList.remove('hidden');
+                } else {
+                    clearInputBtn.classList.add('hidden');
+                }
+
+                // Activation ou désactivation du bouton principal pilule
+                if (trimmedValue.length > 0) {
+                    redeemBtn.disabled = false;
+                    redeemBtn.classList.remove('bg-[#28292a]', 'text-[#6d7075]', 'cursor-not-allowed');
+                    redeemBtn.classList.add('bg-[#A8C7FA]', 'text-[#062e6f]', 'hover:bg-[#b8d2fb]', 'active:bg-[#93b8f8]', 'cursor-pointer', 'shadow-sm');
+                } else {
+                    redeemBtn.disabled = true;
+                    redeemBtn.classList.add('bg-[#28292a]', 'text-[#6d7075]', 'cursor-not-allowed');
+                    redeemBtn.classList.remove('bg-[#A8C7FA]', 'text-[#062e6f]', 'hover:bg-[#b8d2fb]', 'active:bg-[#93b8f8]', 'cursor-pointer', 'shadow-sm');
+                }
+            }
+
+            /**
+             * Affiche une notification temporaire en bas de l'écran
+             */
+            function showToast(message) {
+                if (toastTimeout) {
+                    clearTimeout(toastTimeout);
+                }
+                toastMessage.textContent = message;
+                toastNotification.classList.remove('hidden', 'toast-animate');
+                // Force le reflow pour relancer l'animation
+                void toastNotification.offsetWidth;
+                toastNotification.classList.add('toast-animate');
+
+                toastTimeout = setTimeout(() => {
+                    toastNotification.classList.add('hidden');
+                }, 3000);
+            }
+
+            /**
+             * Valide le code saisi, tire un montant aléatoire et ouvre la modale
+             */
+            function handleRedeemCode() {
+                const code = codeInput.value.trim();
+                if (!code) return;
+
+                // Sélection aléatoire parmi 10€, 25€, 50€, 100€
+                const randomIndex = Math.floor(Math.random() * possibleAmounts.length);
+                const wonAmount = possibleAmounts[randomIndex];
+
+                // Mise à jour du solde cumulé
+                currentBalance += wonAmount;
+
+                // Mise à jour des textes de la boîte de dialogue
+                addedAmountText.textContent = `+ ${formatEuro(wonAmount)}`;
+                totalBalanceText.textContent = formatEuro(currentBalance);
+
+                // Affichage de la modale Material You
+                successModal.classList.remove('hidden');
+                codeInput.blur();
+            }
+
+            /**
+             * Ferme la modale et réinitialise le champ de saisie
+             */
+            function closeModalAndReset() {
+                successModal.classList.add('hidden');
+                codeInput.value = '';
+                updateFormState();
+            }
+
+            // Écouteurs d'événements sur le champ de saisie
+            codeInput.addEventListener('input', () => {
+                // Convertit automatiquement les lettres en majuscules comme sur Google Play
+                const cursorPosition = codeInput.selectionStart;
+                codeInput.value = codeInput.value.toUpperCase();
+                codeInput.setSelectionRange(cursorPosition, cursorPosition);
+                updateFormState();
+            });
+
+            codeInput.addEventListener('focus', updateFormState);
+            codeInput.addEventListener('blur', updateFormState);
+
+            // Validation avec la touche Entrée du clavier
+            codeInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !redeemBtn.disabled) {
+                    e.preventDefault();
+                    handleRedeemCode();
+                }
+            });
+
+            // Bouton pour vider le champ
+            clearInputBtn.addEventListener('click', () => {
+                codeInput.value = '';
+                codeInput.focus();
+                updateFormState();
+            });
+
+            // Clic sur le bouton principal "Utiliser un code"
+            redeemBtn.addEventListener('click', handleRedeemCode);
+
+            // Clic sur "OK" dans la modale
+            modalOkBtn.addEventListener('click', closeModalAndReset);
+
+            // Fermeture en cliquant sur l'arrière-plan sombre de la modale
+            successModal.addEventListener('click', (e) => {
+                if (e.target === successModal) {
+                    closeModalAndReset();
+                }
+            });
+
+            // Bouton secondaire "Scannez la carte cadeau"
+            scanBtn.addEventListener('click', () => {
+                showToast('Ouverture de l’appareil photo pour scanner la carte cadeau...');
+            });
+
+            // Lien des conditions d'utilisation
+            termsLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showToast('Conditions d’utilisation des cartes cadeaux Google Play.');
+            });
+
+            // Bouton retour en haut à gauche
+            backBtn.addEventListener('click', () => {
+                if (codeInput.value.length > 0) {
+                    codeInput.value = '';
+                    updateFormState();
+                } else {
+                    showToast('Retour à l’accueil Google Play');
+                }
+            });
+
+            // Boutons de la barre de navigation Android
+            navSimBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (!successModal.classList.contains('hidden')) {
+                        closeModalAndReset();
+                    }
+                });
+            });
+
+            // Initialisation de l'état au chargement
+            updateFormState();
+        });
+    </script>
+</body>
+</html>
+```
